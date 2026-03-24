@@ -1,15 +1,15 @@
-# vanilla-data-table
+# dataview-website
 
-A collection of zero-dependency, vanilla JS interactive data table demos — from a simple embedded CSV to a full XLSX viewer and a filterable item manager.
+Zero-dependency, vanilla JS interactive data table demos — from a simple embedded CSV to a full XLSX viewer and a filterable item manager.
 
-All demos share the same design system (dark/light mode, sticky headers, search, sort) and require no build tools or npm packages.
+All projects share the same design system (dark/light mode, sticky headers, search, sort) and require no build tools or npm packages.
 
 ---
 
 ## Structure
 
 ```
-vanilla-data-table/
+dataview-website/
 ├── demos/
 │   ├── 01-csv-inline/      Self-contained HTML — CSV data embedded in the file
 │   ├── 02-csv-external/    Loads CSV from a separate file (requires local server)
@@ -23,7 +23,7 @@ vanilla-data-table/
 
 ### `demos/01-csv-inline`
 Open `index.html` directly in a browser — no server needed.
-Edit the `<script id="csv-data">` block to use your own data.
+Edit the `<script id="csv-data">` block to replace with your own data.
 
 **Features:** search, sort, pagination, CSV export
 
@@ -45,7 +45,7 @@ Supports `?csv=path/to/file.csv` URL parameter and a file-picker fallback.
 ---
 
 ### `demos/03-xlsx-viewer`
-Loads `data.xlsx` first, falls back to `data.csv`. Optionally include `xlsx.full.min.js` (SheetJS) for Excel support.
+Loads `data.xlsx` first, falls back to `data.csv`. Include `xlsx.full.min.js` (SheetJS) for Excel support.
 
 Requires a local HTTP server (same as above).
 
@@ -62,9 +62,9 @@ Open `app/index.html` directly in a browser — no server needed.
 
 ---
 
-## Getting SheetJS (for demo 03)
+## SheetJS (for demo 03)
 
-Download from [https://sheetjs.com](https://sheetjs.com) or use the CDN build:
+Download from [sheetjs.com](https://sheetjs.com) or use the CDN:
 
 ```html
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
