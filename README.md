@@ -21,7 +21,7 @@ dataview-website/
 
 ## Demos
 
-### `demos/01-csv-inline`
+### `demos/01-csv-inline` — [live demo](https://dataview--01-csv-inline.vercel.app)
 Open `index.html` directly in a browser — no server needed.
 Edit the `<script id="csv-data">` block to replace with your own data.
 
@@ -29,7 +29,7 @@ Edit the `<script id="csv-data">` block to replace with your own data.
 
 ---
 
-### `demos/02-csv-external`
+### `demos/02-csv-external` — [live demo](https://dataview--02-csv-external.vercel.app)
 Loads `mock-data.csv` via `fetch`. Requires a local HTTP server:
 
 ```bash
@@ -44,7 +44,7 @@ Supports `?csv=path/to/file.csv` URL parameter and a file-picker fallback.
 
 ---
 
-### `demos/03-xlsx-viewer`
+### `demos/03-xlsx-viewer` — [live demo](https://dataview--03-xlsx-viewer.vercel.app)
 Loads `data.xlsx` first, falls back to `data.csv`. Include `xlsx.full.min.js` (SheetJS) for Excel support.
 
 Requires a local HTTP server (same as above).
@@ -53,7 +53,7 @@ Requires a local HTTP server (same as above).
 
 ---
 
-### `demos/04-item-manager`
+### `demos/04-item-manager` — [live demo](https://dataview-04-item-manager.vercel.app)
 Filterable item manager with multi-dimensional filters (category, type, location) and live search. Data is defined in `scripts.js` — replace the `items` array with your own dataset.
 
 Open `index.html` directly in a browser — no server needed.
