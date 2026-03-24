@@ -2,7 +2,7 @@
 
 Zero-dependency, vanilla JS interactive data table demos — from a simple embedded CSV to a full XLSX viewer and a filterable item manager.
 
-All projects share the same design system (dark/light mode, sticky headers, search, sort) and require no build tools or npm packages.
+All demos share the same design system (dark/light mode, sticky headers, search, sort) and require no build tools or npm packages.
 
 ---
 
@@ -10,11 +10,11 @@ All projects share the same design system (dark/light mode, sticky headers, sear
 
 ```
 dataview-website/
-├── demos/
-│   ├── 01-csv-inline/      Self-contained HTML — CSV data embedded in the file
-│   ├── 02-csv-external/    Loads CSV from a separate file (requires local server)
-│   └── 03-xlsx-viewer/     Loads data.xlsx or data.csv (SheetJS optional)
-└── app/                    Filterable item manager with category/type/location filters
+└── demos/
+    ├── 01-csv-inline/      Self-contained HTML — CSV data embedded in the file
+    ├── 02-csv-external/    Loads CSV from a separate file (requires local server)
+    ├── 03-xlsx-viewer/     Loads data.xlsx or data.csv (SheetJS optional)
+    └── 04-item-manager/    Filterable item manager with category/type/location filters
 ```
 
 ---
@@ -53,10 +53,10 @@ Requires a local HTTP server (same as above).
 
 ---
 
-### `app/`
-A filterable item manager with multi-dimensional filters (category, type, location) and live search. Data is defined in `scripts.js` — replace the `items` array with your own dataset.
+### `demos/04-item-manager`
+Filterable item manager with multi-dimensional filters (category, type, location) and live search. Data is defined in `scripts.js` — replace the `items` array with your own dataset.
 
-Open `app/index.html` directly in a browser — no server needed.
+Open `index.html` directly in a browser — no server needed.
 
 **Features:** search, multi-filter, item count, local/remote badges
 
