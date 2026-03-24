@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CSV External Demo</title>
+  <style>
+    :root{
+      --bg:#0b0c10; --card:#111318; --text:#e6e8ec; --muted:#aab0bb; --accent:#7aa2ff; --accent-2:#57d2a3;
+      --border:#1d2030; --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f5f7fb; --card:#ffffff; --text:#0f172a; --muted:#5b6472; --accent:#2b61ff; --accent-2:#10b981; --border:#e5e7eb; --shadow:0 10px 24px rgba(2,6,23,.06); }
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
+      color:var(--text); background:linear-gradient(180deg,var(--bg),#0a1020 40%,var(--bg));
+      min-height:100dvh; display:flex; align-items:start; justify-content:center; padding:28px;
+    }
+    .app{ width:min(1100px,100%); background:var(--card); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
+    header{ padding:22px 22px 10px; display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+    h1{ font-size:20px; margin:0; letter-spacing:.2px }
+    .badge-demo{ font-size:11px; padding:3px 8px; border-radius:999px; background:rgba(87,210,163,.15); color:var(--accent-2); border:1px solid rgba(87,210,163,.3); }
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; }
+    .control{ background:#0f1220; border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:12px; display:flex; align-items:center; gap:8px; }
+    @media (prefers-color-scheme: light){ .control{background:#f9fafb} }
+    .control input[type="search"]{ all:unset; width:200px; }
+    .control select{ background:transparent; border:none; color:inherit; font:inherit; cursor:pointer; }
+    .control button{ padding:10px 14px; cursor:pointer; border-radius:8px; background:linear-gradient(180deg,var(--accent),#355bff); color:white; border:none; font:inherit; }
+    .control button.secondary{ background:linear-gradient(180deg,var(--accent-2),#0aa77c); color:#062016; }
+    .control input[type="file"]{ background:transparent; border:none; color:inherit; font:inherit; cursor:pointer; max-width:200px; }
+    .table-wrap{ width:100%; overflow:auto; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; }
+    thead th{ position:sticky; top:0; background:linear-gradient(180deg,#121626,#0f1425); color:#d9e1ff; z-index:1; text-align:left; font-weight:600; padding:12px 14px; border-bottom:1px solid var(--border); white-space:nowrap; cursor:pointer; user-select:none; }
+    @media (prefers-color-scheme: light){ thead th{ background:#f1f5ff; color:#13215d } }
+    tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    tbody tr:nth-child(even){ background:rgba(255,255,255,.02) }
+    tbody tr:hover{ background:rgba(122,162,255,.08) }
+    .badge{ font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid var(--border); background:rgba(122,162,255,.12) }
+    .actions{ padding:12px 22px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .pagination{ display:flex; gap:8px; align-items:center }
+    .pagination button{ border:none; padding:8px 10px; border-radius:8px; background:#152039; color:#d8e0ff; cursor:pointer; }
+    @media (prefers-color-scheme: light){ .pagination button{ background:#eef2ff; color:#1f2a5a } }
+    a.link{ color:var(--accent); text-decoration:none }
+    a.link:hover{ text-decoration:underline }
+    .error{ padding:16px 22px; color:#f87171; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px">
+        <h1>Data Table — External CSV</h1>
+        <span class="badge-demo">demo</span>
+      </div>
+      <div class="controls">
+        <label class="control" title="Search across all columns">
+          🔎 <input id="search" type="search" placeholder="Search…" />
+        </label>
+        <label class="control" title="Rows per page">
+          Rows:
+          <select id="page-size">
+            <option>10</option>
+            <option>25</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+        </label>
+        <label class="control" title="Load a local CSV file">
+          📂 <input id="file-picker" type="file" accept=".csv" />
+        </label>
+        <button class="control secondary" id="export">⬇ Export CSV</button>
+      </div>
+    </header>
+
+    <div id="error-msg" class="error" hidden></div>
+
+    <div class="table-wrap">
+      <table id="table" aria-describedby="hint">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <div id="hint" style="color:var(--muted);font-size:13px">Tip: click column headers to sort ↑↓ — serve this folder with a local server (e.g. <code>npx serve .</code>)</div>
+      <div class="pagination">
+        <button id="prev">◀</button>
+        <span id="page-info" class="badge">Page 1/1</span>
+        <button id="next">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default CSV source — override with ?csv=path/to/file.csv
+    const DEFAULT_CSV = './mock-data.csv';
+
+    function parseCSV(text){
+      const rows=[], row=[], len=text.length;
+      let i=0, cur='', inQuotes=false;
+      const pushCell=()=>{ row.push(cur); cur=''; };
+      const pushRow=()=>{ if(row.length||cur!==''){ pushCell(); rows.push(row.slice()); row.length=0; } };
+      while(i<len){
+        const c=text[i];
+        if(inQuotes){
+          if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else { inQuotes=false; } }
+          else { cur+=c; }
+        } else {
+          if(c==='"'){ inQuotes=true; }
+          else if(c===','){ pushCell(); }
+          else if(c==='\n'){ pushRow(); }
+          else if(c!=='\r'){ cur+=c; }
+        }
+        i++;
+      }
+      pushRow();
+      return rows.filter(r=>r.length&&!(r.length===1&&r[0]===''));
+    }
+
+    const $=s=>document.querySelector(s);
+    const isURL=v=>/^https?:\/\//i.test(v||'');
+    const toCSV=arr=>arr.map(r=>r.map(c=>{const v=(c??'').toString();return/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:`${v}`;}).join(',')).join('\n');
+
+    let headers=[], data=[], view=[], sortCol=0, sortDir=1, page=1, size=10;
+
+    function loadText(text){
+      const parsed=parseCSV(text.trim());
+      headers=parsed.shift()||[];
+      data=parsed;
+      applySearch($('#search').value);
+    }
+
+    async function loadURL(url){
+      try{
+        const res=await fetch(url,{cache:'no-store'});
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        loadText(await res.text());
+      } catch(e){
+        showError(`Could not load <code>${url}</code>: ${e.message}. Use the file picker or serve this folder with a local HTTP server.`);
+      }
+    }
+
+    function showError(msg){ const el=$('#error-msg'); el.innerHTML=msg; el.hidden=false; }
+
+    function render(){
+      if(headers.length){
+        view.sort((a,b)=>{
+          const A=(a[sortCol]||'').toLowerCase(), B=(b[sortCol]||'').toLowerCase();
+          const nA=parseFloat(A.replace(/[^\d.-]/g,'')), nB=parseFloat(B.replace(/[^\d.-]/g,''));
+          if(!isNaN(nA)&&!isNaN(nB)&&(/\d/.test(A)||/\d/.test(B))) return (nA-nB)*sortDir;
+          return (A>B?1:A<B?-1:0)*sortDir;
+        });
+      }
+      size=parseInt($('#page-size').value,10);
+      const total=Math.max(1,Math.ceil(view.length/size));
+      page=Math.min(Math.max(1,page),total);
+      const slice=view.slice((page-1)*size,page*size);
+
+      const thead=$('#table thead'); thead.innerHTML='';
+      const trh=document.createElement('tr');
+      headers.forEach((h,i)=>{
+        const th=document.createElement('th');
+        th.textContent=(h||`Col ${i+1}`)+(i===sortCol?(sortDir>0?' ↑':' ↓'):'');
+        th.title='Sort by '+(h||`Col ${i+1}`);
+        th.onclick=()=>{ sortCol===i?sortDir*=-1:(sortCol=i,sortDir=1); render(); };
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+
+      const tbody=$('#table tbody'); tbody.innerHTML='';
+      slice.forEach(r=>{
+        const tr=document.createElement('tr');
+        r.forEach(cell=>{
+          const td=document.createElement('td');
+          if(isURL(cell)){ const a=document.createElement('a'); a.href=cell; a.textContent='Open'; a.target='_blank'; a.rel='noopener'; a.className='link'; td.appendChild(a); }
+          else { td.textContent=cell; }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      $('#page-info').textContent=`Page ${page}/${total} • ${view.length} rows`;
+      $('#prev').disabled=page<=1;
+      $('#next').disabled=page>=total;
+    }
+
+    function applySearch(q){
+      const ql=(q||'').toLowerCase();
+      view=data.filter(r=>!ql||r.some(c=>(c||'').toLowerCase().includes(ql)));
+      page=1; render();
+    }
+
+    $('#search').addEventListener('input',e=>applySearch(e.target.value));
+    $('#page-size').addEventListener('change',render);
+    $('#prev').addEventListener('click',()=>{ page--; render(); });
+    $('#next').addEventListener('click',()=>{ page++; render(); });
+    $('#export').addEventListener('click',()=>{
+      const blob=new Blob([toCSV([headers,...view])],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='export.csv'; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $('#file-picker').addEventListener('change',e=>{
+      const f=e.target.files[0]; if(!f) return;
+      const reader=new FileReader();
+      reader.onload=ev=>{ $('#error-msg').hidden=true; loadText(ev.target.result); };
+      reader.readAsText(f);
+    });
+
+    const csvParam=new URLSearchParams(location.search).get('csv');
+    loadURL(csvParam||DEFAULT_CSV);
+  </script>
+</body>
+</html>

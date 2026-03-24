@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>XLSX / CSV Viewer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px">
+        <h1>Data Viewer</h1>
+        <span class="badge-demo">xlsx / csv</span>
+      </div>
+      <div class="controls">
+        <label class="control" title="Search across all columns">
+          🔎 <input id="search" type="search" placeholder="Search…" />
+        </label>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table id="table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <span id="hint">Tip: click column headers to sort ↑↓ — loads <code>data.xlsx</code> or <code>data.csv</code></span>
+    </div>
+  </div>
+
+  <!-- SheetJS — loaded async; app falls back to CSV if unavailable -->
+  <script src="xlsx.full.min.js" onerror="console.info('SheetJS not found, CSV-only mode')"></script>
+  <script src="app.js"></script>
+</body>
+</html>

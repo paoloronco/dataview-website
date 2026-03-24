@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Item Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Item Manager</h1>
+      <div class="controls">
+        <label class="control" title="Search by name">
+          🔎 <input id="search" type="search" placeholder="Search…" />
+        </label>
+      </div>
+    </header>
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">Category</span>
+        <button class="filter-btn active" data-filter="category" data-value="all">All</button>
+        <button class="filter-btn" data-filter="category" data-value="Category 1">Category 1</button>
+        <button class="filter-btn" data-filter="category" data-value="Category 2">Category 2</button>
+        <button class="filter-btn" data-filter="category" data-value="Category 3">Category 3</button>
+        <button class="filter-btn" data-filter="category" data-value="Category 4">Category 4</button>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Type</span>
+        <button class="filter-btn active" data-filter="type" data-value="all">All</button>
+        <button class="filter-btn" data-filter="type" data-value="Type 1">Type 1</button>
+        <button class="filter-btn" data-filter="type" data-value="Type 2">Type 2</button>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Location</span>
+        <button class="filter-btn active" data-filter="location" data-value="all">All</button>
+        <button class="filter-btn" data-filter="location" data-value="local">Local</button>
+        <button class="filter-btn" data-filter="location" data-value="remote">Remote</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody id="item-list"></tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <span id="count" class="muted"></span>
+    </div>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
